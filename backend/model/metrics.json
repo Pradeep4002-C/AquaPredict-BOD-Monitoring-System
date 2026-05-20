@@ -1,0 +1,109 @@
+{
+  "model_name": "GradientBoostingRegressor",
+  "selected_model": "GradientBoostingRegressor",
+  "dataset": "wastewater_bod_10000_rows.csv",
+  "real_rows": 10000,
+  "real_train_rows": 7000,
+  "real_validation_rows": 1500,
+  "real_test_rows": 1500,
+  "synthetic_rows": 250,
+  "training_rows": 7250,
+  "real_data_share_in_training": 0.9655,
+  "bod_min": 88.2,
+  "bod_max": 246.4,
+  "real_samples_gt_300": 0,
+  "safe_threshold": 100.0,
+  "moderate_threshold": 300.0,
+  "status_threshold_source": "configured operational BOD bands loaded from bod_status_thresholds.json",
+  "target_transform": "raw",
+  "prediction_transform": "identity",
+  "feature_columns": [
+    "pH",
+    "COD",
+    "DO",
+    "TSS",
+    "Temperature",
+    "Turbidity",
+    "FlowRate",
+    "NH3",
+    "Organic_Load",
+    "COD_DO_ratio",
+    "Pollution_Index"
+  ],
+  "model_params": {
+    "alpha": 0.9,
+    "ccp_alpha": 0.0,
+    "criterion": "friedman_mse",
+    "init": "not_applicable",
+    "learning_rate": 0.05,
+    "loss": "squared_error",
+    "max_depth": 6,
+    "max_features": "not_applicable",
+    "max_leaf_nodes": "not_applicable",
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "n_estimators": 300,
+    "n_iter_no_change": "not_applicable",
+    "random_state": 42,
+    "subsample": 1.0,
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "comparison_results": {
+    "GradientBoostingRegressor": {
+      "validation_metrics": {
+        "r2_score": 0.9097,
+        "mae": 4.9736,
+        "rmse": 6.2363
+      },
+      "real_test_metrics": {
+        "r2_score": 0.9047,
+        "mae": 4.9776,
+        "rmse": 6.2308
+      },
+      "fixed_test_outputs": {
+        "LOW": 91.16,
+        "MEDIUM": 157.98,
+        "HIGH": 789.07
+      }
+    },
+    "RandomForestRegressor": {
+      "validation_metrics": {
+        "r2_score": 0.9046,
+        "mae": 5.0896,
+        "rmse": 6.409
+      },
+      "real_test_metrics": {
+        "r2_score": 0.8977,
+        "mae": 5.1694,
+        "rmse": 6.4542
+      },
+      "fixed_test_outputs": {
+        "LOW": 95.08,
+        "MEDIUM": 152.79,
+        "HIGH": 776.54
+      }
+    }
+  },
+  "validation_cases": {
+    "LOW": {
+      "predicted_bod": 91.16,
+      "status": "Safe"
+    },
+    "MEDIUM": {
+      "predicted_bod": 157.98,
+      "status": "Moderate"
+    },
+    "HIGH": {
+      "predicted_bod": 789.07,
+      "status": "Polluted"
+    }
+  },
+  "r2_score": 0.9047,
+  "mae": 4.9776,
+  "rmse": 6.2308
+}
