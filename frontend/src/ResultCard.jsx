@@ -23,7 +23,7 @@ export default function ResultCard({ prediction, statusDetails, apiError, loadin
     normalizeStatusDetails(statusDetails);
   const displayValue = prediction !== null ? prediction.toFixed(2) : "--";
   const showEmptyState = prediction === null && !apiError && !loading;
-  const scaleWidth = Number.isFinite(progressPercent) ? Math.min(100, Math.max(0, progressPercent)) : 0;
+  const scaleWidth = Number.isFinite(progressPercent) ? progressPercent : 0;
 
   return (
     <section

@@ -265,7 +265,7 @@ export default function App() {
         setPredictionThresholds({ safe_threshold, moderate_threshold });
       }
       setPredictionRangeGuide(data.range_guide);
-      setPredictionProgress(Number.isFinite(progressPercent) ? Math.min(100, Math.max(0, progressPercent)) : 0);
+      setPredictionProgress(Number.isFinite(progressPercent) ? progressPercent : 0);
       setResultVersion((prev) => prev + 1);
     } catch (error) {
       setApiError(

@@ -1,46 +1,6 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Virtual environments and local installs
-.venv/
+node_modules/
 venv/
-env/
-.pyuser/
-.qa_pydeps/
-
-# Flask and environment files
+__pycache__/
+dist/
+*.pkl
 .env
-.env.*
-!.env.example
-instance/
-*.log
-*.err.log
-
-# React / Vite
-frontend/node_modules/
-frontend/dist/
-frontend/build/
-frontend/.vite/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Editors and OS files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*.swp

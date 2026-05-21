@@ -5,7 +5,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -39,6 +39,19 @@ FEATURE_COLUMNS = [
     "Organic_Load",
     "COD_DO_ratio",
     "Pollution_Index",
+]
+MONOTONIC_CONSTRAINTS = [
+    0,   # pH
+    1,   # COD
+    -1,  # DO
+    1,   # TSS
+    0,   # Temperature
+    0,   # Turbidity
+    0,   # FlowRate
+    1,   # NH3
+    1,   # Organic_Load
+    1,   # COD_DO_ratio
+    1,   # Pollution_Index
 ]
 FIELD_RANGES = {
     "pH": (0.0, 14.0),
@@ -242,22 +255,14 @@ def main():
 
     model_specs = [
         (
-            "GradientBoostingRegressor",
-            GradientBoostingRegressor(
-                n_estimators=300,
-                learning_rate=0.05,
-                max_depth=6,
+            "HistGradientBoostingRegressor",
+            HistGradientBoostingRegressor(
+                max_iter=500,
+                learning_rate=0.04,
+                max_leaf_nodes=31,
+                l2_regularization=0.01,
+                monotonic_cst=MONOTONIC_CONSTRAINTS,
                 random_state=RANDOM_STATE,
-            ),
-        ),
-        (
-            "RandomForestRegressor",
-            RandomForestRegressor(
-                n_estimators=400,
-                max_depth=16,
-                min_samples_leaf=1,
-                random_state=RANDOM_STATE,
-                n_jobs=1,
             ),
         ),
     ]
@@ -296,6 +301,7 @@ def main():
         "correction_factor": 1.0,
         "calibration_factor": 1.0,
         "status_thresholds": status_thresholds,
+        "monotonic_constraints": MONOTONIC_CONSTRAINTS,
         "synthetic_rows": SYNTHETIC_ROWS,
         "case_defaults": CASE_DEFAULTS,
         "low_load_guard": {"enabled": False},
@@ -326,6 +332,7 @@ def main():
         "target_transform": "raw",
         "prediction_transform": "identity",
         "feature_columns": FEATURE_COLUMNS,
+        "monotonic_constraints": MONOTONIC_CONSTRAINTS,
         "model_params": sanitize_json_value(selected["model"].get_params()),
         "comparison_results": {
             result["name"]: {

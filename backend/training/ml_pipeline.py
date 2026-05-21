@@ -6,7 +6,6 @@ import pandas as pd
 
 TARGET_COLUMN = "BOD"
 BASE_FEATURES = ["pH", "COD", "DO", "TSS", "Temperature", "Turbidity", "FlowRate", "NH3"]
-HIGH_LOAD_THRESHOLD = 500.0
 
 FIELD_RANGES: Dict[str, Tuple[float, float | None]] = {
     "pH": (0.0, 14.0),
@@ -29,14 +28,9 @@ FEATURE_COLUMNS = [
     "Turbidity",
     "FlowRate",
     "NH3",
-    "COD_DO_ratio",
     "Organic_Load",
-    "High_Load_Flag",
-    "COD_TSS",
-    "NH3_TSS",
-    "COD_log1p",
-    "TSS_log1p",
-    "Turbidity_log1p",
+    "COD_DO_ratio",
+    "Pollution_Index",
 ]
 
 
@@ -101,12 +95,11 @@ def build_features(input_df: pd.DataFrame) -> pd.DataFrame:
     feature_df = base_df.copy()
     feature_df["COD_DO_ratio"] = feature_df["COD"] / (feature_df["DO"] + 1e-5)
     feature_df["Organic_Load"] = feature_df["COD"] + feature_df["TSS"] + feature_df["NH3"]
-    feature_df["High_Load_Flag"] = (feature_df["Organic_Load"] > HIGH_LOAD_THRESHOLD).astype(float)
-    feature_df["COD_TSS"] = feature_df["COD"] * feature_df["TSS"]
-    feature_df["NH3_TSS"] = feature_df["NH3"] * feature_df["TSS"]
-    feature_df["COD_log1p"] = np.log1p(feature_df["COD"])
-    feature_df["TSS_log1p"] = np.log1p(feature_df["TSS"])
-    feature_df["Turbidity_log1p"] = np.log1p(feature_df["Turbidity"])
+    feature_df["Pollution_Index"] = np.cbrt(
+        np.maximum(feature_df["COD"], 0.0)
+        * np.maximum(feature_df["TSS"], 0.0)
+        * np.maximum(feature_df["NH3"], 0.0)
+    )
     return feature_df[FEATURE_COLUMNS]
 
 

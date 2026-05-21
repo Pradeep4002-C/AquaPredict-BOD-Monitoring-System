@@ -4,38 +4,79 @@ AquaPredict is a full-stack wastewater Biochemical Oxygen Demand (BOD) predictio
 
 The app accepts eight water-quality measurements, builds the same engineered features used during training, scales them, runs the saved model, and returns a predicted BOD value in mg/L with a status band.
 
+## Quick Start
+
+Prerequisites:
+
+- Python 3.11 or newer
+- Node.js LTS with npm
+
+Run the project on Windows:
+
+```bat
+git clone <your-repository-url>
+cd AquaPredict
+start.bat
+```
+
+The script installs backend and frontend dependencies, creates `backend\.venv`, and starts both servers in separate terminal windows.
+
+Open the dashboard at:
+
+```text
+http://127.0.0.1:5173
+```
+
+The backend API runs at:
+
+```text
+http://127.0.0.1:5000
+```
+
+To install dependencies without starting the servers:
+
+```bat
+setup.bat
+```
+
+Generated folders such as `backend\.venv`, `frontend\node_modules`, and `frontend\dist` are ignored by Git and should not be committed.
+
 ## Project Structure
 
 ```text
 AquaPredict/
-├── backend/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── model/
-│   │   ├── model.pkl
-│   │   ├── scaler.pkl
-│   │   ├── metrics.json
-│   │   └── bod_status_thresholds.json
-│   └── training/
-│       ├── train_model.py
-│       ├── ml_pipeline.py
-│       └── wastewater_bod_10000_rows.csv
-├── frontend/
-│   ├── src/
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── screenshots/
-├── README.md
-├── .gitignore
-└── LICENSE
+|-- backend/
+|   |-- app.py
+|   |-- requirements.txt
+|   |-- model/
+|   |   |-- model.pkl
+|   |   |-- scaler.pkl
+|   |   |-- metrics.json
+|   |   `-- bod_status_thresholds.json
+|   `-- training/
+|       |-- train_model.py
+|       |-- ml_pipeline.py
+|       `-- wastewater_bod_10000_rows.csv
+|-- frontend/
+|   |-- src/
+|   |-- index.html
+|   |-- package.json
+|   `-- vite.config.js
+|-- screenshots/
+|-- start.bat
+|-- setup.bat
+|-- README.md
+|-- requirements.txt
+|-- package.json
+|-- .gitignore
+`-- LICENSE
 ```
 
 ## Tech Stack
 
 - Frontend: React 18 and Vite
 - Backend: Flask, Flask-CORS, Flask-Limiter
-- ML: scikit-learn `GradientBoostingRegressor`
+- ML: scikit-learn `HistGradientBoostingRegressor`
 - Data handling: pandas, NumPy, joblib
 
 ## Model Inputs
@@ -87,11 +128,11 @@ Example response fields:
 
 ```json
 {
-  "predicted_bod": 157.98,
+  "predicted_bod": 157.12,
   "status": "Moderate",
   "safe_threshold": 100.0,
   "moderate_threshold": 300.0,
-  "progress_percent": 43.28
+  "progress_percent": 43.14
 }
 ```
 
@@ -101,11 +142,11 @@ The saved `backend/model/metrics.json` file reports metrics from the held-out re
 
 | Metric | Value |
 | --- | ---: |
-| R2 score | 0.9047 |
-| MAE | 4.9776 |
-| RMSE | 6.2308 |
+| R2 score | 0.8726 |
+| MAE | 5.3674 |
+| RMSE | 7.2017 |
 
-The dataset contains 10,000 real rows. Training used 7,000 real training rows plus 250 generated high-pollution samples so the model can produce polluted-range outputs, because the real dataset has no samples above 300 mg/L.
+The dataset contains 10,000 real rows. Training used 7,000 real training rows plus 250 generated high-pollution samples so the model can produce polluted-range outputs, because the real dataset has no samples above 300 mg/L. The selected model uses monotonic constraints so COD, TSS, NH3, organic load, COD/DO ratio, and pollution index cannot reduce the prediction, while DO cannot increase the prediction.
 
 Configured status bands:
 
@@ -113,7 +154,7 @@ Configured status bands:
 - Moderate: 100 mg/L to below 300 mg/L
 - Polluted: 300 mg/L and above
 
-## Installation
+## Manual Installation
 
 Backend:
 
@@ -125,6 +166,8 @@ pip install -r requirements.txt
 python app.py
 ```
 
+From the repository root, `pip install -r requirements.txt` also installs the backend requirements.
+
 Frontend:
 
 ```bash
@@ -132,6 +175,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+From the repository root, `npm run frontend:dev` starts the same Vite development server after dependencies are installed.
 
 Optional frontend environment file:
 
